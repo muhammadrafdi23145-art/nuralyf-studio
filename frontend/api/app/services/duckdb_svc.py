@@ -4,17 +4,25 @@ import re
 from pathlib import Path
 from typing import List, Dict, Any
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+# Di Vercel Serverless, hanya /tmp yang bisa ditulis (writable)
+if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+    DATA_DIR = Path("/tmp/nuralyf_data")
+else:
+    DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = str(DATA_DIR / "omni_data.duckdb")
 
+
 def get_conn():
     return duckdb.connect(DB_PATH)
+
 
 def sanitize_table_name(filename: str) -> str:
     name = Path(filename).stem.lower()
     name = re.sub(r"[^a-z0-9_]", "_", name)
     return f"tbl_{name}" if name and name[0].isdigit() else (name or "uploaded_data")
+
 
 def load_csv_to_duckdb(file_path: str, filename: str) -> Dict[str, Any]:
     table_name = sanitize_table_name(filename)
@@ -31,6 +39,7 @@ def load_csv_to_duckdb(file_path: str, filename: str) -> Dict[str, Any]:
     finally:
         con.close()
 
+
 def list_tables_schema() -> str:
     con = get_conn()
     try:
@@ -45,6 +54,7 @@ def list_tables_schema() -> str:
         return "\n".join(info)
     finally:
         con.close()
+
 
 def run_readonly_sql(query: str) -> List[Dict[str, Any]]:
     cleaned = query.strip().rstrip(";")
