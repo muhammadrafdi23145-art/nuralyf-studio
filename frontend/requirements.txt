@@ -10,3 +10,4 @@ duckdb
 pypdf
 httpx
 psycopg2-binary
+pandas
