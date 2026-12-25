@@ -8,5 +8,5 @@ langgraph
 ddgs
 duckdb
 pypdf
-chromadb
 httpx
+psycopg2-binary
